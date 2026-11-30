@@ -1,0 +1,131 @@
+{
+  "metrics": {
+    "tests_total": 81,
+    "coverage_line_pct": 97.91,
+    "rows_total": 120000,
+    "stockout_prevalence_pct": 7.66,
+    "full_stockout_train_rows": 3870,
+    "partial_stockout_train_rows": 2565,
+    "naive_observed_rmse": 7.5937,
+    "imputed_observed_rmse": 7.9102,
+    "observed_rmse_delta": 0.3165,
+    "naive_latent_rmse": 7.1507,
+    "imputed_latent_rmse": 6.2323,
+    "latent_rmse_delta": 0.9184,
+    "naive_total_cost_usd": 329176.17,
+    "imputed_total_cost_usd": 218214.78,
+    "net_cost_savings_usd": 110961.39,
+    "lost_units_avoided": 6328,
+    "holding_cost_delta_usd": 3823.78,
+    "stockout_day_rate_naive_pct": 1.99,
+    "stockout_day_rate_imp_pct": 1.3,
+    "unit_fill_rate_naive_pct": 97.6,
+    "unit_fill_rate_imp_pct": 98.6,
+    "worst_loss_usd": 181.71,
+    "worst_loss_prevalence_pct": 0.01,
+    "crossover_first_win_prevalence_pct": 0.47,
+    "zero_only_total_cost_usd": 213775.22,
+    "partial_vs_zero_cost_delta_usd": 4439.56,
+    "skus_where_imputation_lost": 73,
+    "total_skus": 200,
+    "a_tier_savings_usd": 106298.31,
+    "a_tier_sku_count": 74,
+    "intermittent_lost_skus": 22,
+    "intermittent_total_skus": 30
+  },
+  "anchors": {
+    "tests_total": [
+      "{} tests",
+      "{} property tests"
+    ],
+    "coverage_line_pct": [
+      "{}% line coverage",
+      "{}% coverage"
+    ],
+    "rows_total": [
+      "{:,} rows",
+      "{:,}-row"
+    ],
+    "stockout_prevalence_pct": [
+      "{}% stockout",
+      "{}% training stockout"
+    ],
+    "full_stockout_train_rows": [
+      "{:,} full stockout"
+    ],
+    "partial_stockout_train_rows": [
+      "{:,} partial stockout"
+    ],
+    "naive_observed_rmse": [
+      "{} vs.",
+      "| {} |"
+    ],
+    "imputed_observed_rmse": [
+      "vs. {}",
+      "| {} |"
+    ],
+    "observed_rmse_delta": [
+      "+{} observed RMSE",
+      "+{} worse"
+    ],
+    "naive_latent_rmse": [
+      "{} to ",
+      "| {} |"
+    ],
+    "imputed_latent_rmse": [
+      "to {}",
+      "| {} |"
+    ],
+    "net_cost_savings_usd": [
+      "${:,.2f} net savings",
+      "saves ${:,.2f}",
+      "${:,.2f}"
+    ],
+    "lost_units_avoided": [
+      "{:,} lost units"
+    ],
+    "holding_cost_delta_usd": [
+      "+${:,.2f} in holding",
+      "${:,.2f} more in holding"
+    ],
+    "worst_loss_usd": [
+      "loses ${:,.2f}",
+      "-${:,.2f}"
+    ],
+    "worst_loss_prevalence_pct": [
+      "{}% prevalence",
+      "{}% training stockout"
+    ],
+    "crossover_first_win_prevalence_pct": [
+      "{}% prevalence",
+      "at {}%"
+    ],
+    "zero_only_total_cost_usd": [
+      "${:,.2f}"
+    ],
+    "partial_vs_zero_cost_delta_usd": [
+      "${:,.2f} more",
+      "+${:,.2f}"
+    ],
+    "skus_where_imputation_lost": [
+      "{} of 200 SKUs",
+      "{}/200 SKUs"
+    ],
+    "a_tier_savings_usd": [
+      "${:,.2f}"
+    ],
+    "intermittent_lost_skus": [
+      "{} of 30"
+    ]
+  },
+  "checked_documents": [
+    "README.md",
+    "CHANGELOG.md",
+    "docs/adr/ADR-001-right-censored-stockout-semantics.md",
+    "docs/adr/ADR-002-deterministic-sqlite-with-postgres-sql-parity.md",
+    "docs/adr/ADR-003-closed-loop-replenishment-evaluation.md",
+    "docs/adr/ADR-004-newton-boosted-trees-and-optional-xgboost-adapter.md",
+    "docs/adr/ADR-005-measurement-boundaries-and-unobservable-substitutions.md"
+  ],
+  "note": "Every value is produced by running the test suite and deterministic experiments."
+}

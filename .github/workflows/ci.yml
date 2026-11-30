@@ -1,0 +1,72 @@
+name: CI
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12", "3.13"]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install core package without optional extras
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e .
+
+      - name: Run repository hygiene checks
+        run: python tools/check_repo_hygiene.py
+
+      - name: Run static lint checks
+        run: PYTHONPATH=src python tools/check_lint.py
+
+      - name: Run test suite and enforce 90% coverage floor
+        run: PYTHONPATH=src python tools/run_tests.py
+
+      - name: Re-measure offline experiments
+        run: PYTHONPATH=src python experiments/run_all.py
+
+      - name: Verify receipts and published numbers
+        run: |
+          PYTHONPATH=src python tools/collect_metrics.py --skip-tests
+          PYTHONPATH=src python tools/check_numbers.py
+
+      - name: Publish diagnostic comparison to job summary
+        if: matrix.python-version == '3.11'
+        run: |
+          {
+            echo "## Stockout-Censored Demand Audit (CI Receipt)"
+            echo '```text'
+            PYTHONPATH=src python -m stockout_censored_demand.cli compare --policy config/default_policy.yaml
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload experiment JSONs and metrics receipt
+        if: matrix.python-version == '3.11'
+        uses: actions/upload-artifact@v4
+        with:
+          name: stockout-censored-demand-receipts
+          path: |
+            docs/experiments/*.json
+            docs/metrics.json
+            junit.xml
+            coverage.json
