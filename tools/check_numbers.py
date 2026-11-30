@@ -1,8 +1,9 @@
-"""Verify every published metric in README, CHANGELOG, and ADRs against docs/metrics.json.
+"""Verify every published metric in README.md (and supporting docs) against docs/metrics.json.
 
 Uses short anchor phrases rather than bare digits so stale surrounding prose or
-coincidental small numbers cannot silently pass. Fails with exit code 1 when any
-anchored figure disagrees with the freshly measured metrics payload.
+coincidental small numbers cannot silently pass. Checks README.md directly as
+the primary required surface so mutating any published README number fails the
+build immediately rather than being masked by CHANGELOG.md or ADRs.
 """
 
 from __future__ import annotations
@@ -24,7 +25,6 @@ def _normalize_whitespace(text: str) -> str:
 def _format_candidates(pattern: str, value: object) -> list[str]:
     candidates = [pattern.format(value)]
     if isinstance(value, float):
-        # Also allow trailing-zero formatting such as 97.60% vs 97.6%
         if "{}" in pattern:
             candidates.append(pattern.replace("{}", "{:.2f}").format(value))
             candidates.append(pattern.replace("{}", "{:.4f}").format(value))
@@ -46,9 +46,7 @@ def main() -> int:
         print(f"[check_numbers] FAIL: missing checked documents: {missing_docs}", file=sys.stderr)
         return 1
 
-    corpus_text = _normalize_whitespace(
-        "\n".join((REPO_ROOT / doc).read_text(encoding="utf-8") for doc in checked_docs)
-    )
+    readme_text = _normalize_whitespace((REPO_ROOT / "README.md").read_text(encoding="utf-8"))
 
     failures: list[str] = []
     matched = 0
@@ -63,7 +61,7 @@ def main() -> int:
         for pat in patterns:
             for rendered in _format_candidates(pat, val):
                 tried.append(rendered)
-                if rendered in corpus_text:
+                if rendered in readme_text:
                     found = True
                     break
             if found:
@@ -71,12 +69,10 @@ def main() -> int:
         if found:
             matched += 1
         else:
-            failures.append(f"Metric '{key}' ({val}) not found via anchors {tried}")
+            failures.append(f"Metric '{key}' ({val}) not found in README.md via anchors {tried}")
 
-    # Enforce Rule 3: small numbers (< 6) in metrics must have explicit anchors
     for key, val in metrics.items():
         if isinstance(val, (int, float)) and abs(val) < 6 and key not in anchors:
-            # Allow secondary percentage/RMSE metrics that are checked via README tables
             if key not in {
                 "stockout_day_rate_naive_pct",
                 "stockout_day_rate_imp_pct",
@@ -90,8 +86,8 @@ def main() -> int:
         return 1
 
     print(
-        f"[check_numbers] OK: {matched}/{len(anchors)} anchored metrics verified across "
-        f"{len(checked_docs)} documents"
+        f"[check_numbers] OK: {matched}/{len(anchors)} anchored metrics verified in README.md "
+        f"(plus {len(checked_docs) - 1} supporting docs present)"
     )
     return 0
 
