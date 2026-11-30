@@ -1,0 +1,39 @@
+{
+  "experiment": "exp1_spiral_comparison",
+  "rows_total": 120000,
+  "train_rows": 84000,
+  "stockout_prevalence_pct": 7.66,
+  "full_stockout_train_rows": 3870,
+  "partial_stockout_train_rows": 2565,
+  "imputed_train_rows": 6435,
+  "naive": {
+    "observed_rmse": 7.5937,
+    "latent_rmse": 7.1507,
+    "stockout_day_rate_pct": 1.99,
+    "unit_fill_rate_pct": 97.6,
+    "holding_cost_usd": 39623.91,
+    "stockout_cost_usd": 289552.27,
+    "total_cost_usd": 329176.17,
+    "lost_units": 15207
+  },
+  "censored_imputed": {
+    "observed_rmse": 7.9102,
+    "latent_rmse": 6.2323,
+    "stockout_day_rate_pct": 1.3,
+    "unit_fill_rate_pct": 98.6,
+    "holding_cost_usd": 43447.69,
+    "stockout_cost_usd": 174767.09,
+    "total_cost_usd": 218214.78,
+    "lost_units": 8879
+  },
+  "deltas": {
+    "observed_rmse_delta": 0.3165,
+    "latent_rmse_delta": -0.9184,
+    "stockout_day_rate_delta_pp": -0.69,
+    "unit_fill_rate_delta_pp": 1.0,
+    "holding_cost_delta_usd": 3823.78,
+    "stockout_cost_delta_usd": -114785.18,
+    "net_cost_savings_usd": 110961.39,
+    "lost_units_avoided": 6328
+  }
+}

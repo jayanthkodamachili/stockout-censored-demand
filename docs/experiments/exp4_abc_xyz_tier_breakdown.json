@@ -1,0 +1,82 @@
+{
+  "experiment": "exp4_abc_xyz_tier_breakdown",
+  "total_skus": 200,
+  "skus_where_imputation_lost": 73,
+  "skus_where_imputation_won_or_tied": 127,
+  "by_abc_tier": [
+    {
+      "abc_tier": "A",
+      "sku_count": 74,
+      "naive_total_cost_usd": 290763.68,
+      "imputed_total_cost_usd": 184465.37,
+      "net_savings_usd": 106298.31,
+      "lost_units_avoided": 5790
+    },
+    {
+      "abc_tier": "B",
+      "sku_count": 51,
+      "naive_total_cost_usd": 23537.63,
+      "imputed_total_cost_usd": 20848.59,
+      "net_savings_usd": 2689.04,
+      "lost_units_avoided": 298
+    },
+    {
+      "abc_tier": "C",
+      "sku_count": 75,
+      "naive_total_cost_usd": 14874.85,
+      "imputed_total_cost_usd": 12900.75,
+      "net_savings_usd": 1974.1,
+      "lost_units_avoided": 240
+    }
+  ],
+  "by_cohort": [
+    {
+      "cohort": "genuine_intermittent_c_tier",
+      "sku_count": 30,
+      "naive_total_cost_usd": 484.3,
+      "imputed_total_cost_usd": 422.18,
+      "net_savings_usd": 62.12,
+      "skus_where_imputation_lost": 22
+    },
+    {
+      "cohort": "partial_stockout_prone",
+      "sku_count": 30,
+      "naive_total_cost_usd": 29970.6,
+      "imputed_total_cost_usd": 22051.41,
+      "net_savings_usd": 7919.19,
+      "skus_where_imputation_lost": 6
+    },
+    {
+      "cohort": "promo_spike_stockout",
+      "sku_count": 24,
+      "naive_total_cost_usd": 15083.49,
+      "imputed_total_cost_usd": 11909.12,
+      "net_savings_usd": 3174.37,
+      "skus_where_imputation_lost": 8
+    },
+    {
+      "cohort": "seasonal_clearance_zero",
+      "sku_count": 16,
+      "naive_total_cost_usd": 5936.26,
+      "imputed_total_cost_usd": 5379.29,
+      "net_savings_usd": 556.97,
+      "skus_where_imputation_lost": 6
+    },
+    {
+      "cohort": "steady_core_b_tier",
+      "sku_count": 60,
+      "naive_total_cost_usd": 16506.77,
+      "imputed_total_cost_usd": 15006.27,
+      "net_savings_usd": 1500.5,
+      "skus_where_imputation_lost": 22
+    },
+    {
+      "cohort": "stockout_spiral_a_tier",
+      "sku_count": 40,
+      "naive_total_cost_usd": 261194.74,
+      "imputed_total_cost_usd": 163446.44,
+      "net_savings_usd": 97748.3,
+      "skus_where_imputation_lost": 9
+    }
+  ]
+}

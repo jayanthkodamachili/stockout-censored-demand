@@ -1,0 +1,26 @@
+{
+  "experiment": "exp3_partial_censoring_ablation",
+  "partial_stockout_train_rows": 2565,
+  "full_stockout_train_rows": 3870,
+  "naive_total_cost_usd": 329176.17,
+  "zero_only": {
+    "imputed_rows": 3870,
+    "latent_rmse": 6.1966,
+    "stockout_day_rate_pct": 1.35,
+    "holding_cost_usd": 43148.52,
+    "stockout_cost_usd": 170626.7,
+    "total_cost_usd": 213775.22,
+    "savings_vs_naive_usd": 115400.95
+  },
+  "full_plus_partial": {
+    "imputed_rows": 6435,
+    "latent_rmse": 6.2323,
+    "stockout_day_rate_pct": 1.3,
+    "holding_cost_usd": 43447.69,
+    "stockout_cost_usd": 174767.09,
+    "total_cost_usd": 218214.78,
+    "savings_vs_naive_usd": 110961.39
+  },
+  "partial_vs_zero_cost_delta_usd": 4439.56,
+  "zero_only_beats_full_plus_partial": true
+}

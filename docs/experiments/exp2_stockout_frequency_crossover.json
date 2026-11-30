@@ -1,0 +1,80 @@
+{
+  "experiment": "exp2_stockout_frequency_crossover",
+  "points_evaluated": 7,
+  "losing_regime_count": 1,
+  "worst_loss_usd": 181.71,
+  "worst_loss_prevalence_pct": 0.01,
+  "crossover_first_win_prevalence_pct": 0.47,
+  "sweep": [
+    {
+      "stockout_pressure": 0.0,
+      "train_stockout_prevalence_pct": 0.01,
+      "naive_observed_rmse": 5.4146,
+      "imputed_observed_rmse": 5.4065,
+      "naive_total_cost_usd": 69891.72,
+      "imputed_total_cost_usd": 70073.43,
+      "net_cost_savings_usd": -181.71,
+      "imputation_wins": false
+    },
+    {
+      "stockout_pressure": 0.2,
+      "train_stockout_prevalence_pct": 0.47,
+      "naive_observed_rmse": 5.5281,
+      "imputed_observed_rmse": 5.5424,
+      "naive_total_cost_usd": 74994.36,
+      "imputed_total_cost_usd": 73105.12,
+      "net_cost_savings_usd": 1889.24,
+      "imputation_wins": true
+    },
+    {
+      "stockout_pressure": 0.35,
+      "train_stockout_prevalence_pct": 0.91,
+      "naive_observed_rmse": 5.5742,
+      "imputed_observed_rmse": 5.5416,
+      "naive_total_cost_usd": 78514.82,
+      "imputed_total_cost_usd": 74678.0,
+      "net_cost_savings_usd": 3836.82,
+      "imputation_wins": true
+    },
+    {
+      "stockout_pressure": 0.6,
+      "train_stockout_prevalence_pct": 2.11,
+      "naive_observed_rmse": 5.8259,
+      "imputed_observed_rmse": 5.797,
+      "naive_total_cost_usd": 76600.18,
+      "imputed_total_cost_usd": 74938.3,
+      "net_cost_savings_usd": 1661.88,
+      "imputation_wins": true
+    },
+    {
+      "stockout_pressure": 0.8,
+      "train_stockout_prevalence_pct": 4.31,
+      "naive_observed_rmse": 6.4683,
+      "imputed_observed_rmse": 6.5404,
+      "naive_total_cost_usd": 103496.58,
+      "imputed_total_cost_usd": 94923.51,
+      "net_cost_savings_usd": 8573.07,
+      "imputation_wins": true
+    },
+    {
+      "stockout_pressure": 1.0,
+      "train_stockout_prevalence_pct": 7.66,
+      "naive_observed_rmse": 7.5937,
+      "imputed_observed_rmse": 7.9102,
+      "naive_total_cost_usd": 329176.17,
+      "imputed_total_cost_usd": 218214.78,
+      "net_cost_savings_usd": 110961.39,
+      "imputation_wins": true
+    },
+    {
+      "stockout_pressure": 1.25,
+      "train_stockout_prevalence_pct": 13.86,
+      "naive_observed_rmse": 8.8012,
+      "imputed_observed_rmse": 9.6362,
+      "naive_total_cost_usd": 773330.33,
+      "imputed_total_cost_usd": 593877.87,
+      "net_cost_savings_usd": 179452.46,
+      "imputation_wins": true
+    }
+  ]
+}
