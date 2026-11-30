@@ -1,18 +1,25 @@
-<div align="center">
+<p align="center">
+  <img src="docs/banner.svg" alt="stockout-censored-demand banner" width="100%">
+</p>
 
-<img src="docs/banner.svg" alt="stockout-censored-demand banner" width="100%" />
+<p align="center">
+  <a href="https://github.com/jayanthkodamachili/stockout-censored-demand/actions/workflows/ci.yml"><img src="https://github.com/jayanthkodamachili/stockout-censored-demand/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="https://jayanthkodamachili.github.io/stockout-censored-demand/"><img src="https://img.shields.io/badge/Interactive_Explorer-GitHub_Pages-1f6feb" alt="Interactive Explorer"></a>
+  <img src="https://img.shields.io/badge/python-3.11%2B-38bdf8" alt="Python 3.11+">
+  <img src="https://img.shields.io/badge/tests-81%20passed-34d399" alt="Tests">
+  <img src="https://img.shields.io/badge/coverage-97.91%25-34d399" alt="Coverage">
+  <img src="https://img.shields.io/badge/license-MIT-94a3b8" alt="License: MIT">
+</p>
 
-[![CI](https://github.com/jayanthkodamachili/stockout-censored-demand/actions/workflows/ci.yml/badge.svg)](https://github.com/jayanthkodamachili/stockout-censored-demand/actions/workflows/ci.yml)
-![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-38bdf8)
-![Tests](https://img.shields.io/badge/tests-81%20passed-34d399)
-![Coverage](https://img.shields.io/badge/coverage-97.91%25-34d399)
-![License: MIT](https://img.shields.io/badge/license-MIT-94a3b8)
+<p align="center">
+  <strong>Offline SQL on-hand reconstruction, right-censored demand imputation, and closed-loop <code>(R, S)</code> replenishment cost auditing for retail forecasting teams.</strong>
+</p>
 
-**Offline SQL on-hand reconstruction, right-censored demand imputation, and closed-loop `(R, S)` replenishment cost auditing for retail forecasting teams.**
-
-[Interactive GitHub Pages Explorer](https://jayanthkodamachili.github.io/stockout-censored-demand/) | [Architecture ADRs](docs/adr/) | [Experiment Receipts](docs/metrics.json)
-
-</div>
+<p align="center">
+  <a href="https://jayanthkodamachili.github.io/stockout-censored-demand/">Interactive GitHub Pages Explorer</a> &middot;
+  <a href="docs/adr/">Architecture ADRs</a> &middot;
+  <a href="docs/metrics.json">Experiment Receipts</a>
+</p>
 
 ## The Impossibility
 
