@@ -1,0 +1,55 @@
+# Policy configuration for stockout-censored-demand.
+# Every threshold and cost parameter lives here so experiments never hardcode business assumptions.
+
+seed: 20261201
+
+ledger:
+  num_skus: 200
+  num_days: 600
+  train_days: 420
+  test_days: 180
+  start_date: "2024-01-01"
+  categories:
+    - "Beverages"
+    - "Household"
+    - "Pantry"
+    - "PersonalCare"
+    - "Snacks"
+
+imputation:
+  # Minimum uncensored rolling observations required before trusting SKU-level conditional expectation
+  min_uncensored_window: 14
+  rolling_window_days: 28
+  # Include partial stockout days (closing_stock == 0 and units_sold > 0) in right-censoring
+  include_partial_stockouts: true
+  # Cap imputed multiplier over rolling mean to prevent variance explosion on sparse SKUs
+  max_imputation_multiplier: 2.5
+
+forecaster:
+  n_estimators: 35
+  max_depth: 3
+  learning_rate: 0.12
+  reg_lambda: 2.0
+  min_child_weight: 5.0
+  subsample_bins: 16
+
+replenishment:
+  review_period_days: 7
+  lead_time_mean_days: 5.0
+  lead_time_std_days: 1.4
+  service_level_z:
+    A: 1.96   # 97.5% cycle service level for top revenue SKUs
+    B: 1.645  # 95.0% cycle service level for mid-tier SKUs
+    C: 1.28   # 90.0% cycle service level for long-tail SKUs
+
+costs:
+  # Annualized holding rate applied to daily average on-hand inventory value
+  annual_holding_rate: 0.24
+  # Lost gross margin multiplier per stocked-out unit (margin + goodwill penalty)
+  stockout_penalty_multiplier: 1.35
+
+abc_xyz:
+  abc_a_cutoff: 0.70
+  abc_b_cutoff: 0.90
+  xyz_x_cv_max: 0.50
+  xyz_y_cv_max: 1.00

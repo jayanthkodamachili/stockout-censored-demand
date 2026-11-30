@@ -1,0 +1,17 @@
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.coverage
+coverage.xml
+coverage.json
+junit.xml
+build/
+dist/
+*.db
+*.sqlite3
+.venv/
+venv/
+reports/

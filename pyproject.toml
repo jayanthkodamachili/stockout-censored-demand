@@ -1,0 +1,48 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "stockout-censored-demand"
+version = "1.0.0"
+description = "Audits stockout-censored POS demand forecasting, SQL on-hand reconstruction, and closed-loop replenishment cost."
+readme = "README.md"
+license = {text = "MIT"}
+authors = [{name = "Jayanth Kodamachili", email = "jayanthkodamachili@mycvcareer.com"}]
+requires-python = ">=3.11"
+dependencies = [
+    "numpy>=1.26",
+    "pandas>=2.1",
+    "scipy>=1.11",
+    "PyYAML>=6.0",
+]
+
+[project.optional-dependencies]
+xgboost = [
+    "xgboost>=2.0",
+    "scikit-learn>=1.4",
+]
+dev = [
+    "pytest>=8.0",
+    "pytest-cov>=5.0",
+    "ruff>=0.6",
+    "matplotlib>=3.8",
+    "Pillow>=10.0",
+]
+
+[project.scripts]
+stockout-audit = "stockout_censored_demand.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "W"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
