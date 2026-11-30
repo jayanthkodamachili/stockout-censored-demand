@@ -161,7 +161,9 @@ def parse_policy_dict(raw: dict[str, Any]) -> AuditConfig:
     z_map = {str(k): float(v) for k, v in rep["service_level_z"].items()}
     for tier in ("A", "B", "C"):
         if tier not in z_map or z_map[tier] <= 0.0:
-            raise AuditValidationError(f"replenishment.service_level_z must define positive '{tier}'")
+            raise AuditValidationError(
+            f"replenishment.service_level_z must define positive '{tier}'"
+        )
 
     cost = raw["costs"]
     hold_rate = float(cost["annual_holding_rate"])
@@ -175,9 +177,13 @@ def parse_policy_dict(raw: dict[str, Any]) -> AuditConfig:
     x_max = float(abc["xyz_x_cv_max"])
     y_max = float(abc["xyz_y_cv_max"])
     if not (0.0 < a_cut < b_cut < 1.0):
-        raise AuditValidationError("abc_xyz cutoffs must satisfy 0 < abc_a_cutoff < abc_b_cutoff < 1")
+        raise AuditValidationError(
+            "abc_xyz cutoffs must satisfy 0 < abc_a_cutoff < abc_b_cutoff < 1"
+        )
     if not (0.0 < x_max < y_max):
-        raise AuditValidationError("abc_xyz CV thresholds must satisfy 0 < xyz_x_cv_max < xyz_y_cv_max")
+        raise AuditValidationError(
+            "abc_xyz CV thresholds must satisfy 0 < xyz_x_cv_max < xyz_y_cv_max"
+        )
 
     return AuditConfig(
         seed=int(raw["seed"]),

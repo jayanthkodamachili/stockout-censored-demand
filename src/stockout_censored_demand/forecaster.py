@@ -186,9 +186,13 @@ class NewtonBoostedForecaster:
         out = np.empty(x.shape[0], dtype=np.float64)
         left_mask = x[:, node.feature_idx] <= node.threshold
         if np.any(left_mask):
-            out[left_mask] = self._predict_tree(node.left, x[left_mask])  # type: ignore[arg-type]
+            left = node.left
+            assert left is not None
+            out[left_mask] = self._predict_tree(left, x[left_mask])
         if np.any(~left_mask):
-            out[~left_mask] = self._predict_tree(node.right, x[~left_mask])  # type: ignore[arg-type]
+            right = node.right
+            assert right is not None
+            out[~left_mask] = self._predict_tree(right, x[~left_mask])
         return out
 
     def fit(self, x: np.ndarray, y: np.ndarray) -> NewtonBoostedForecaster:
