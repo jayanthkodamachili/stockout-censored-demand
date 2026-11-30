@@ -1,0 +1,17 @@
+{
+  "screenshots": [
+    {
+      "file": "docs/screenshots/report_overview.png",
+      "source_data": [
+        "docs/metrics.json",
+        "docs/experiments/exp2_stockout_frequency_crossover.json",
+        "docs/experiments/exp4_abc_xyz_tier_breakdown.json"
+      ],
+      "dimensions": [
+        1750,
+        672
+      ],
+      "legible_light_background": true
+    }
+  ]
+}

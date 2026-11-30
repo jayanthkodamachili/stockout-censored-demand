@@ -1,0 +1,18 @@
+{
+  "segments": [
+    {
+      "title": "Default retail regime (7.66% stockouts): naive wins observed RMSE, loses $110.9k",
+      "command": "python3 -m stockout_censored_demand.cli compare --policy config/default_policy.yaml",
+      "exit_code": 0,
+      "wall_time_sec": 6.774,
+      "stdout_lines": 14
+    },
+    {
+      "title": "Near-zero stockout regime (0.01%): imputation loses and returns exit code 2",
+      "command": "python3 -m stockout_censored_demand.cli compare --policy config/default_policy.yaml --stockout-pressure 0.0",
+      "exit_code": 2,
+      "wall_time_sec": 7.101,
+      "stdout_lines": 14
+    }
+  ]
+}

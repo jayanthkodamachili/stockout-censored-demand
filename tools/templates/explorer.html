@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>stockout-censored-demand | Interactive Audit Explorer</title>
+  <style>
+    :root {
+      --bg: #0b1220; --card: #132238; --border: #1e3a5f; --text: #e2e8f0;
+      --muted: #94a3b8; --blue: #38bdf8; --green: #34d399; --red: #f87171; --amber: #fbbf24;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg); color: var(--text); line-height: 1.55;
+    }
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 32px 20px 64px; }
+    header { border-bottom: 1px solid var(--border); padding-bottom: 20px; margin-bottom: 24px; }
+    h1 { margin: 0 0 8px; font-size: 2rem; color: var(--blue); }
+    .lead { color: var(--muted); max-width: 820px; margin: 0; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin: 24px 0; }
+    .kpi { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 16px; }
+    .kpi-label { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+    .kpi-val { font-size: 1.65rem; font-weight: 700; margin-top: 6px; }
+    .bad { color: var(--red); } .good { color: var(--green); } .warn { color: var(--amber); }
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 24px 0 16px; }
+    .tab {
+      background: var(--card); color: var(--text); border: 1px solid var(--border);
+      padding: 8px 14px; border-radius: 8px; cursor: pointer; font-weight: 600;
+    }
+    .tab.active { background: var(--blue); color: #0b1220; border-color: var(--blue); }
+    .panel { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 20px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 0.92rem; }
+    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-weight: 600; }
+    .num { text-align: right; font-variant-numeric: tabular-nums; }
+    .controls { display: flex; gap: 12px; align-items: center; margin-bottom: 12px; flex-wrap: wrap; }
+    input[type="text"], select {
+      background: #0b1220; color: var(--text); border: 1px solid var(--border);
+      padding: 7px 10px; border-radius: 6px;
+    }
+    footer { margin-top: 32px; color: var(--muted); font-size: 0.85rem; }
+    a { color: var(--blue); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>stockout-censored-demand</h1>
+      <p class="lead">
+        A POS sales table records units sold rather than units demanded, so any demand model trained
+        on raw sales cannot distinguish a zero-demand day from a zero-inventory stockout day.
+      </p>
+    </header>
+
+    <section class="grid" id="kpi-grid"></section>
+
+    <div class="tabs">
+      <button class="tab active" data-tab="exp1">Exp 1: RMSE Paradox</button>
+      <button class="tab" data-tab="exp2">Exp 2: Crossover Sweep</button>
+      <button class="tab" data-tab="exp3">Exp 3: Partial Ablation</button>
+      <button class="tab" data-tab="exp4">Exp 4: Cohorts &amp; ABC Tiers</button>
+    </div>
+
+    <section class="panel" id="panel-content"></section>
+
+    <footer>
+      Generated offline from <code>docs/metrics.json</code> and <code>docs/experiments/*.json</code>.
+      Reproduce with <code>make verify</code>.
+      <a href="https://github.com/jayanthkodamachili/stockout-censored-demand">View repository on GitHub</a>.
+    </footer>
+  </div>
+
+  <script>
+    const DATA = __EMBEDDED_JSON__;
+    const fmtUsd = (n) => "$" + Number(n).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+    function renderKpis() {
+      const m = DATA.metrics;
+      const items = [
+        { label: "Observed RMSE Trap", val: "+" + m.observed_rmse_delta.toFixed(4) + " worse", cls: "bad" },
+        { label: "180-Day Net Savings", val: fmtUsd(m.net_cost_savings_usd), cls: "good" },
+        { label: "SKUs Where Imputation Lost", val: m.skus_where_imputation_lost + " / " + m.total_skus, cls: "warn" },
+        { label: "Partial vs. Zero-Only Delta", val: "+" + fmtUsd(m.partial_vs_zero_cost_delta_usd), cls: "bad" },
+        { label: "Verified Suite", val: m.tests_total + " tests (" + m.coverage_line_pct + "%)", cls: "" }
+      ];
+      document.getElementById("kpi-grid").innerHTML = items.map(i => `
+        <div class="kpi">
+          <div class="kpi-label">${i.label}</div>
+          <div class="kpi-val ${i.cls}">${i.val}</div>
+        </div>
+      `).join("");
+    }
+
+    function renderExp1() {
+      const e = DATA.e1;
+      return `
+        <h2>Experiment 1: Observed RMSE vs. Closed-Loop Inventory Cost (${e.rows_total.toLocaleString()} rows)</h2>
+        <p>Train stockout prevalence: <strong>${e.stockout_prevalence_pct}%</strong> (${e.full_stockout_train_rows.toLocaleString()} full, ${e.partial_stockout_train_rows.toLocaleString()} partial).</p>
+        <table>
+          <thead><tr><th>Metric</th><th class="num">Naive POS</th><th class="num">Censored Imputed</th><th class="num">Delta</th></tr></thead>
+          <tbody>
+            <tr><td>Observed RMSE (deceptive)</td><td class="num">${e.naive.observed_rmse}</td><td class="num">${e.censored_imputed.observed_rmse}</td><td class="num bad">+${e.deltas.observed_rmse_delta}</td></tr>
+            <tr><td>True Latent RMSE</td><td class="num">${e.naive.latent_rmse}</td><td class="num">${e.censored_imputed.latent_rmse}</td><td class="num good">${e.deltas.latent_rmse_delta}</td></tr>
+            <tr><td>Stockout Day Rate (%)</td><td class="num">${e.naive.stockout_day_rate_pct}%</td><td class="num">${e.censored_imputed.stockout_day_rate_pct}%</td><td class="num good">${e.deltas.stockout_day_rate_delta_pp} pp</td></tr>
+            <tr><td>Unit Fill Rate (%)</td><td class="num">${e.naive.unit_fill_rate_pct}%</td><td class="num">${e.censored_imputed.unit_fill_rate_pct}%</td><td class="num good">+${e.deltas.unit_fill_rate_delta_pp} pp</td></tr>
+            <tr><td>Holding Cost ($)</td><td class="num">${fmtUsd(e.naive.holding_cost_usd)}</td><td class="num">${fmtUsd(e.censored_imputed.holding_cost_usd)}</td><td class="num warn">+${fmtUsd(e.deltas.holding_cost_delta_usd)}</td></tr>
+            <tr><td>Stockout Penalty ($)</td><td class="num">${fmtUsd(e.naive.stockout_cost_usd)}</td><td class="num">${fmtUsd(e.censored_imputed.stockout_cost_usd)}</td><td class="num good">${fmtUsd(e.deltas.stockout_cost_delta_usd)}</td></tr>
+            <tr><td><strong>Total Inventory Cost ($)</strong></td><td class="num"><strong>${fmtUsd(e.naive.total_cost_usd)}</strong></td><td class="num"><strong>${fmtUsd(e.censored_imputed.total_cost_usd)}</strong></td><td class="num good"><strong>-${fmtUsd(e.deltas.net_cost_savings_usd)}</strong></td></tr>
+          </tbody>
+        </table>`;
+    }
+
+    function renderExp2() {
+      const rows = DATA.e2.sweep.map(r => `
+        <tr>
+          <td>${r.stockout_pressure.toFixed(2)}</td>
+          <td class="num">${r.train_stockout_prevalence_pct}%</td>
+          <td class="num">${fmtUsd(r.naive_total_cost_usd)}</td>
+          <td class="num">${fmtUsd(r.imputed_total_cost_usd)}</td>
+          <td class="num ${r.imputation_wins ? 'good' : 'bad'}">${r.net_cost_savings_usd >= 0 ? '+' : ''}${fmtUsd(r.net_cost_savings_usd)}</td>
+          <td>${r.imputation_wins ? 'Imputation Wins' : 'Naive Wins (Exit 2)'}</td>
+        </tr>`).join("");
+      return `
+        <h2>Experiment 2: Stockout Prevalence Crossover Sweep</h2>
+        <p>At near-zero stockout prevalence (<strong>${DATA.e2.worst_loss_prevalence_pct}%</strong>), censoring imputation adds variance and loses <strong>${fmtUsd(DATA.e2.worst_loss_usd)}</strong>.</p>
+        <table>
+          <thead><tr><th>Pressure</th><th class="num">Train Prevalence</th><th class="num">Naive Cost</th><th class="num">Imputed Cost</th><th class="num">Net Savings</th><th>Verdict</th></tr></thead>
+          <tbody>${rows}</tbody>
+        </table>`;
+    }
+
+    function renderExp3() {
+      const e = DATA.e3;
+      return `
+        <h2>Experiment 3: Partial Stockout Ablation (Uncomfortable Finding)</h2>
+        <p>Imputing <strong>${e.partial_stockout_train_rows.toLocaleString()}</strong> partial stockout days lowers stockout day rate (${e.full_plus_partial.stockout_day_rate_pct}% vs ${e.zero_only.stockout_day_rate_pct}%), but increases total cost by <strong>${fmtUsd(e.partial_vs_zero_cost_delta_usd)}</strong> compared to zero-only imputation.</p>
+        <table>
+          <thead><tr><th>Mode</th><th class="num">Imputed Rows</th><th class="num">Latent RMSE</th><th class="num">Stockout Days</th><th class="num">Total Cost</th><th class="num">Savings vs. Naive</th></tr></thead>
+          <tbody>
+            <tr><td>Zero-Only Stockout Imputation</td><td class="num">${e.zero_only.imputed_rows.toLocaleString()}</td><td class="num">${e.zero_only.latent_rmse}</td><td class="num">${e.zero_only.stockout_day_rate_pct}%</td><td class="num good">${fmtUsd(e.zero_only.total_cost_usd)}</td><td class="num good">${fmtUsd(e.zero_only.savings_vs_naive_usd)}</td></tr>
+            <tr><td>Full + Partial Right-Censoring</td><td class="num">${e.full_plus_partial.imputed_rows.toLocaleString()}</td><td class="num">${e.full_plus_partial.latent_rmse}</td><td class="num">${e.full_plus_partial.stockout_day_rate_pct}%</td><td class="num warn">${fmtUsd(e.full_plus_partial.total_cost_usd)}</td><td class="num">${fmtUsd(e.full_plus_partial.savings_vs_naive_usd)}</td></tr>
+          </tbody>
+        </table>`;
+    }
+
+    function renderExp4(filterText = "") {
+      const q = filterText.toLowerCase();
+      const cohorts = DATA.e4.by_cohort.filter(c => c.cohort.toLowerCase().includes(q));
+      const cRows = cohorts.map(c => `
+        <tr>
+          <td><code>${c.cohort}</code></td>
+          <td class="num">${c.sku_count}</td>
+          <td class="num">${fmtUsd(c.naive_total_cost_usd)}</td>
+          <td class="num">${fmtUsd(c.imputed_total_cost_usd)}</td>
+          <td class="num good">${fmtUsd(c.net_savings_usd)}</td>
+          <td class="num warn">${c.skus_where_imputation_lost} / ${c.sku_count}</td>
+        </tr>`).join("");
+      return `
+        <h2>Experiment 4: Cohort &amp; ABC Tier Breakdown</h2>
+        <div class="controls">
+          <label for="cohort-filter">Filter cohort:</label>
+          <input id="cohort-filter" type="text" value="${filterText}" placeholder="e.g. intermittent, spiral..." />
+        </div>
+        <table>
+          <thead><tr><th>Retail Cohort</th><th class="num">SKUs</th><th class="num">Naive Cost</th><th class="num">Imputed Cost</th><th class="num">Net Savings</th><th class="num">Losing SKUs</th></tr></thead>
+          <tbody>${cRows}</tbody>
+        </table>`;
+    }
+
+    function showTab(name) {
+      const el = document.getElementById("panel-content");
+      if (name === "exp1") el.innerHTML = renderExp1();
+      if (name === "exp2") el.innerHTML = renderExp2();
+      if (name === "exp3") el.innerHTML = renderExp3();
+      if (name === "exp4") {
+        el.innerHTML = renderExp4();
+        document.getElementById("cohort-filter").addEventListener("input", (ev) => {
+          const val = ev.target.value;
+          el.innerHTML = renderExp4(val);
+          const inp = document.getElementById("cohort-filter");
+          inp.focus();
+          inp.setSelectionRange(val.length, val.length);
+        });
+      }
+    }
+
+    document.querySelectorAll(".tab").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        showTab(btn.dataset.tab);
+      });
+    });
+
+    renderKpis();
+    showTab("exp1");
+  </script>
+</body>
+</html>
